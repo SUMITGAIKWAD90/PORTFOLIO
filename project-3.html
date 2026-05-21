@@ -1,78 +1,89 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Breathe-Safe | Sumit Gaikwad Portfolio</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
-    <script src="config.js" onerror="console.warn('config.js not loaded - email functionality disabled')"></script>
-    <script src="script.js"></script>
-</head>
-<body>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+      integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <script defer src="script.js"></script>
+  </head>
+  <body>
     <div class="cursor-dot" data-cursor-dot></div>
-    <div class="cursor-outline" data-cursor-outline></div>
+    <div class="cursor-outline"></div>
 
     <header>
-        <nav>
-            <div class="logo">SUMIT GAIKWAD</div>
-            <ul class="nav-links" role="menubar">
-                <li role="none"><a href="index.html#home" data-link role="menuitem">Home</a></li>
-                <li role="none"><a href="index.html#about" data-link role="menuitem">About</a></li>
-                <li role="none"><a href="index.html#projects" data-link role="menuitem">Projects</a></li>
-                <li role="none"><a href="index.html#contact" data-link role="menuitem">Contact</a></li>
-            </ul>
-            <button class="hamburger" aria-label="Toggle navigation menu" aria-expanded="false">
-                <div class="line"></div>
-                <div class="line"></div>
-                <div class="line"></div>
-            </button>
-        </nav>
+      <nav>
+        <div class="logo">SUMIT GAIKWAD</div>
+        <ul class="nav-links" role="menubar">
+          <li role="none"><a href="index.html#home" data-link role="menuitem">Home</a></li>
+          <li role="none"><a href="index.html#about" data-link role="menuitem">About</a></li>
+          <li role="none"><a href="index.html#projects" data-link role="menuitem">Projects</a></li>
+          <li role="none"><a href="index.html#contact" data-link role="menuitem">Contact</a></li>
+        </ul>
+        <button class="hamburger" aria-label="Toggle navigation menu" aria-expanded="false">
+          <span></span>
+          <span></span>
+        </button>
+      </nav>
     </header>
 
     <section class="project-hero" style="background-image: url('assets/images/project-3.png');">
-        <div class="hero-overlay"></div>
-        <div class="hero-content">
-            <h1 class="glitch" data-text="MDM-CONNECT">Breathe-Safe</h1>
-            <p class="subtitle">Web application for AQI monitoring</p>
-        </div>
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <h1 class="glitch" data-text="BREATHE-SAFE">Breathe-Safe</h1>
+        <p class="subtitle">AQI monitoring, IoT readings and health-aware insights.</p>
+      </div>
     </section>
 
     <section class="project-detail">
-        <div class="container">
-            <a href="index.html#projects" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Showroom</a>
-            
-            <div class="detail-grid">
-                <div class="detail-info">
-                    <h2>The Challenge</h2>
-                    <p>We check the weather before stepping out.⛅
-                       We check traffic before choosing a route.🚦
-                       But how often do we check the air we are about to breathe?
-                       There was no simple way to instantly know how bad the air actually was !!.</p>
-                    
-                    <h2>The Solution</h2>
-                    <p>Developed a full-stack web application for AQI monitoring, which is integrated with a custom-designed IoT-based hardware component named “Travel Buddy” for real-time air quality monitoring. Implemented AI-driven insights and health suggestions to enable users to understand air quality patterns and make informed decisions about the air they breathe. </p>
-                    
-                    <ul class="tech-stack">
-                        <li><i class="fas fa-link"></i> React </li>
-                        <li><i class="fas fa-network-wired"></i> Node </li>
-                        <li><i class="fas fa-code"></i> MongoDB </li>
-                        <li><i class="fas fa-coins"></i> Microprocessor</li>
-                    </ul>
-                </div>
-                <div class="detail-image">
-                    <img src="assets/images/project-3.png" alt="Concept Art Detail">
-                </div>
-            </div>
+      <div class="container">
+        <a href="index.html#projects" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Showroom</a>
+        <div class="detail-grid">
+          <div class="detail-info">
+            <h2>The Challenge</h2>
+            <p>
+              We check the weather before stepping out and traffic before choosing a route, but
+              air quality is often invisible until it starts affecting health. The challenge was
+              to make local AQI understandable, immediate, and useful before someone leaves home.
+            </p>
+
+            <h2>The Solution</h2>
+            <p>
+              Developed a full-stack web application for AQI monitoring, integrated with a custom
+              IoT hardware component named Travel Buddy for real-time air quality readings. Added
+              AI-driven insights and health suggestions so users can understand patterns and make
+              better decisions about the air they breathe.
+            </p>
+
+            <ul class="tech-stack">
+              <li><i class="fas fa-link"></i> React</li>
+              <li><i class="fas fa-network-wired"></i> Node</li>
+              <li><i class="fas fa-code"></i> MongoDB</li>
+              <li><i class="fas fa-microchip"></i> Microprocessor</li>
+            </ul>
+          </div>
+          <div class="detail-image">
+            <img src="assets/images/project-3.png" alt="Breathe-Safe AQI monitoring detail" />
+          </div>
         </div>
+      </div>
     </section>
 
     <footer>
-        <p>&copy; 2025 Sumit Gaikwad. All Rights Reserved.</p>
+      <p>&copy; 2026 Sumit Gaikwad. All Rights Reserved.</p>
     </footer>
-</body>
+  </body>
 </html>

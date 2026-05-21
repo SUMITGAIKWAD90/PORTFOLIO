@@ -1,397 +1,412 @@
-(function () {
-  emailjs.init(EMAILJS_CONFIG.PUBLIC_KEY);
-})();
+document.addEventListener("DOMContentLoaded", () => {
+  const state = {
+    prefersReducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    isTouch: window.matchMedia("(pointer: coarse)").matches,
+  };
 
-document.addEventListener('DOMContentLoaded', () => {
-    // --- Contact Form ---
-    const form = document.getElementById("contact-form");
-
-    if (form) {
-        form.addEventListener("submit", function (e) {
-          e.preventDefault();
-
-          const button = form.querySelector(".submit-btn");
-          const originalText = button.innerHTML;
-
-          button.disabled = true;
-          button.innerHTML =
-            '<i class="fas fa-spinner fa-spin"></i> Sending...';
-
-          emailjs
-            .sendForm(
-              EMAILJS_CONFIG.SERVICE_ID,
-              EMAILJS_CONFIG.TEMPLATE_ID,
-              this
-            )
-            .then(
-              function () {
-                button.innerHTML = "Message Sent 🚀";
-                form.reset();
-
-                setTimeout(() => {
-                  button.disabled = false;
-                  button.innerHTML = originalText;
-                }, 3000);
-              },
-              function (error) {
-                console.error("EmailJS Error:", error);
-                button.disabled = false;
-                button.innerHTML = "❌ Failed. Try Again";
-              }
-            );
-        });
-    }
-    // --- Header Scroll Effect ---
-    const header = document.querySelector('header');
-    let lastScroll = 0;
-    
-    window.addEventListener('scroll', () => {
-        const currentScroll = window.pageYOffset;
-        
-        if (currentScroll > 100) {
-            header.classList.add('scrolled');
-        } else {
-            header.classList.remove('scrolled');
-        }
-        
-        lastScroll = currentScroll;
-    });
-
-    // --- Custom Cursor & Magnetic Effect ---
-    const cursorDot = document.querySelector('.cursor-dot');
-    const cursorOutline = document.querySelector('.cursor-outline');
-    const magneticElements = document.querySelectorAll('[data-magnetic]');
-    
-    if (!cursorDot || !cursorOutline) return;
-
-    let mouseX = 0, mouseY = 0;
-    let outlineX = 0, outlineY = 0;
-
-    window.addEventListener('mousemove', (e) => {
-        mouseX = e.clientX;
-        mouseY = e.clientY;
-
-        // Dot follows instantly
-        cursorDot.style.left = `${mouseX}px`;
-        cursorDot.style.top = `${mouseY}px`;
-    });
-
-    // Smooth outline animation using requestAnimationFrame
-    function animateCursor() {
-        const speed = 0.15; // Controls the lag effect (lower = more lag)
-        
-        outlineX += (mouseX - outlineX) * speed;
-        outlineY += (mouseY - outlineY) * speed;
-        
-        cursorOutline.style.left = `${outlineX}px`;
-        cursorOutline.style.top = `${outlineY}px`;
-        
-        requestAnimationFrame(animateCursor);
-    }
-    animateCursor();
-
-    magneticElements.forEach(el => {
-        el.addEventListener('mouseenter', () => {
-            document.body.classList.add('hovering');
-        });
-        
-        el.addEventListener('mousemove', (e) => {
-            const rect = el.getBoundingClientRect();
-            const x = e.clientX - rect.left - rect.width / 2;
-            const y = e.clientY - rect.top - rect.height / 2;
-
-            el.style.transform = `translate(${x * 0.3}px, ${y * 0.3}px)`;
-            if (cursorOutline) {
-                cursorOutline.style.transform = `translate(-50%, -50%) scale(1.5)`;
-                cursorOutline.style.borderColor = 'var(--accent-primary)';
-            }
-        });
-
-        el.addEventListener('mouseleave', () => {
-            document.body.classList.remove('hovering');
-            el.style.transform = 'translate(0, 0)';
-            if (cursorOutline) {
-                cursorOutline.style.transform = `translate(-50%, -50%) scale(1)`;
-                cursorOutline.style.borderColor = 'var(--accent-primary)';
-            }
-        });
-    });
-
-    // --- Particle System (Hero Canvas) ---
-    const canvas = document.getElementById('hero-canvas');
-    
-    if (canvas) {
-        const ctx = canvas.getContext('2d');
-        let particlesArray;
-
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-
-        window.addEventListener('resize', () => {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-            initParticles();
-        });
-
-        class Particle {
-            constructor() {
-                this.x = Math.random() * canvas.width;
-                this.y = Math.random() * canvas.height;
-                this.size = Math.random() * 2 + 1;
-                this.speedX = Math.random() * 1 - 0.5;
-                this.speedY = Math.random() * 1 - 0.5;
-            }
-            update() {
-                this.x += this.speedX;
-                this.y += this.speedY;
-
-                if (this.x > canvas.width || this.x < 0) this.speedX = -this.speedX;
-                if (this.y > canvas.height || this.y < 0) this.speedY = -this.speedY;
-            }
-        draw() {
-            const gradient = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.size * 2);
-            gradient.addColorStop(0, 'rgba(99, 102, 241, 0.8)');
-            gradient.addColorStop(0.5, 'rgba(139, 92, 246, 0.4)');
-            gradient.addColorStop(1, 'rgba(99, 102, 241, 0)');
-            ctx.fillStyle = gradient;
-            ctx.beginPath();
-            ctx.arc(this.x, this.y, this.size * 2, 0, Math.PI * 2);
-            ctx.fill();
-        }
-        }
-
-        function initParticles() {
-            particlesArray = [];
-            const numberOfParticles = Math.min((canvas.width * canvas.height) / 12000, 150);
-            for (let i = 0; i < numberOfParticles; i++) {
-                particlesArray.push(new Particle());
-            }
-        }
-
-        function animateParticles() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            for (let i = 0; i < particlesArray.length; i++) {
-                particlesArray[i].update();
-                particlesArray[i].draw();
-
-                // Connect particles
-                for (let j = i; j < particlesArray.length; j++) {
-                    const dx = particlesArray[i].x - particlesArray[j].x;
-                    const dy = particlesArray[i].y - particlesArray[j].y;
-                    const distance = Math.sqrt(dx * dx + dy * dy);
-
-                if (distance < 120) {
-                    ctx.beginPath();
-                    const opacity = (1 - distance / 120) * 0.3;
-                    ctx.strokeStyle = `rgba(99, 102, 241, ${opacity})`;
-                    ctx.lineWidth = 1;
-                    ctx.moveTo(particlesArray[i].x, particlesArray[i].y);
-                    ctx.lineTo(particlesArray[j].x, particlesArray[j].y);
-                    ctx.stroke();
-                }
-                }
-            }
-            requestAnimationFrame(animateParticles);
-        }
-
-        initParticles();
-        animateParticles();
-    }
-
-    // --- 3D Tilt Effect ---
-    const tiltElements = document.querySelectorAll('[data-tilt]');
-    
-    tiltElements.forEach(el => {
-        el.addEventListener('mousemove', (e) => {
-            const rect = el.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            
-            const centerX = rect.width / 2;
-            const centerY = rect.height / 2;
-            
-            const rotateX = ((y - centerY) / centerY) * -10; // Max 10deg rotation
-            const rotateY = ((x - centerX) / centerX) * 10;
-
-            el.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
-        });
-
-        el.addEventListener('mouseleave', () => {
-            el.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)';
-        });
-    });
-
-    // --- Typing Effect ---
-    const text = "SUMIT GAIKWAD";
-    const typingElement = document.querySelector('.typing-effect');
-    let index = 0;
-
-    function type() {
-        if (index < text.length) {
-            typingElement.innerHTML = text.substring(0, index + 1) + '<span class="cursor">|</span>';
-            index++;
-            setTimeout(type, 150);
-        } else {
-            typingElement.innerHTML = text; // Remove cursor at end
-        }
-    }
-    
-    // Start typing after a slight delay
-    setTimeout(type, 1000);
-
-    // --- Modal Logic (Preserved) ---
-    const projects = {
-        'car-accident': {
-            title: 'Car Accident Detection Security System',
-            desc: 'Built a machine learning system that uses CCTV footage to automatically detect car accidents. Integrated real-time alert functionality to notify emergency services like police and ambulance for quick response.',
-            highlights: [
-                'Automated accident detection using CCTV footage',
-                'Real-time alerts for emergency services'
-            ],
-            repo: '#',
-            live: '#'
-        },
-        'healthcare': {
-            title: 'Healthcare Application',
-            desc: 'Created a healthcare web application to raise user health awareness and support remote medical assistance. Included a machine learning-based skin disease detection feature using image recognition to identify potential conditions and provide relevant information.',
-            highlights: [
-                'Remote medical assistance support',
-                'ML-based skin disease detection'
-            ],
-            repo: '#',
-            live: '#'
-        },
-        'mdm': {
-            title: 'MDM-Connect',
-            desc: 'Created a secure web application for the Mid Day Meal Scheme. This app allows real-time digital payments and fund management for schools using the Polygon network. Built user-friendly dashboards for managing devices, tracking transactions, and providing public access to school funding data.',
-            highlights: [
-                'Real-time digital payments on Polygon network',
-                'Dashboards for fund management and transparency'
-            ],
-            repo: '#',
-            live: '#'
-        },
-        'company-profile': {
-            title: 'Company Profile Website',
-            desc: 'Developed a responsive company profile website using Django for the backend and Bootstrap for the frontend. Implemented dynamic content management, easy navigation, and a modern, user-friendly interface to improve the user experience.',
-            highlights: [
-                'Responsive design with Bootstrap',
-                'Dynamic content management with Django'
-            ],
-            repo: '#',
-            live: '#'
-        }
-    };
-
-    const modal = document.getElementById('project-modal');
-    const closeModal = document.querySelector('.close-modal');
-
-    window.openModal = function(projectId) { // Make global
-        const project = projects[projectId];
-        if (!project) return;
-
-        document.getElementById('modal-title').innerText = project.title;
-        document.getElementById('modal-desc').innerText = project.desc;
-        
-        const highlightsList = document.getElementById('modal-highlights');
-        highlightsList.innerHTML = '';
-        project.highlights.forEach(item => {
-            const li = document.createElement('li');
-            li.innerText = item;
-            highlightsList.appendChild(li);
-        });
-
-        document.getElementById('modal-repo').href = project.repo;
-        document.getElementById('modal-live').href = project.live;
-
-        modal.style.display = 'block';
-    }
-
-    if(closeModal) {
-        closeModal.onclick = function() {
-            modal.style.display = 'none';
-        }
-    }
-
-    window.onclick = function(event) {
-        if (event.target == modal) {
-            modal.style.display = 'none';
-        }
-    }
-
-    // --- Scroll Animations ---
-    const observerOptions = {
-        threshold: 0.1,
-        rootMargin: '0px 0px -100px 0px'
-    };
-
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.style.opacity = '1';
-                entry.target.style.transform = 'translateY(0)';
-            }
-        });
-    }, observerOptions);
-
-    // Observe project cards and sections
-    const animatedElements = document.querySelectorAll('.project-card, .education-card, .skill-category, .section-title-wrapper');
-    animatedElements.forEach(el => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(30px)';
-        el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-        observer.observe(el);
-    });
-
-    // --- Hamburger Menu Toggle ---
-    const hamburger = document.querySelector('.hamburger');
-    const navLinks = document.querySelector('.nav-links');
-    
-    if (hamburger && navLinks) {
-        hamburger.addEventListener('click', () => {
-            const isActive = hamburger.classList.toggle('active');
-            navLinks.classList.toggle('active');
-            hamburger.setAttribute('aria-expanded', isActive);
-        });
-
-        // Close menu when clicking on a link
-        const navLinkItems = navLinks.querySelectorAll('a');
-        navLinkItems.forEach(link => {
-            link.addEventListener('click', () => {
-                hamburger.classList.remove('active');
-                navLinks.classList.remove('active');
-            });
-        });
-
-        // Close menu when clicking outside
-        document.addEventListener('click', (e) => {
-            if (!hamburger.contains(e.target) && !navLinks.contains(e.target)) {
-                hamburger.classList.remove('active');
-                navLinks.classList.remove('active');
-            }
-        });
-    }
-
-    // --- Smooth Scroll for Navigation Links ---
-    const navLinksAll = document.querySelectorAll('a[data-link], a[href^="#"]');
-    navLinksAll.forEach(link => {
-        link.addEventListener('click', (e) => {
-            const href = link.getAttribute('href');
-            if (href.startsWith('#')) {
-                e.preventDefault();
-                const targetId = href.substring(1);
-                const targetElement = document.getElementById(targetId);
-                if (targetElement) {
-                    const headerOffset = 80;
-                    const elementPosition = targetElement.getBoundingClientRect().top;
-                    const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-
-                    window.scrollTo({
-                        top: offsetPosition,
-                        behavior: 'smooth'
-                    });
-                }
-            }
-        });
-    });
+  initNavigation();
+  initCursor(state);
+  initMagnetic(state);
+  initContactForm();
+  initCanvasSequence(state);
+  initScrollAnimations(state);
 });
+
+function initNavigation() {
+  const header = document.querySelector("[data-header]");
+  const hamburger = document.querySelector(".hamburger");
+  const navLinks = document.querySelector(".nav-links");
+  const links = [...document.querySelectorAll("[data-link]")];
+  const sections = links
+    .map((link) => document.querySelector(link.getAttribute("href")))
+    .filter(Boolean);
+
+  const updateHeader = () => {
+    header?.classList.toggle("scrolled", window.scrollY > 40);
+  };
+
+  updateHeader();
+  window.addEventListener("scroll", updateHeader, { passive: true });
+
+  hamburger?.addEventListener("click", () => {
+    const isOpen = hamburger.classList.toggle("active");
+    navLinks?.classList.toggle("active", isOpen);
+    document.body.classList.toggle("nav-open", isOpen);
+    hamburger.setAttribute("aria-expanded", String(isOpen));
+  });
+
+  links.forEach((link) => {
+    link.addEventListener("click", () => {
+      hamburger?.classList.remove("active");
+      navLinks?.classList.remove("active");
+      document.body.classList.remove("nav-open");
+      hamburger?.setAttribute("aria-expanded", "false");
+    });
+  });
+
+  if (!("IntersectionObserver" in window)) return;
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        links.forEach((link) => {
+          link.classList.toggle("active", link.getAttribute("href") === `#${entry.target.id}`);
+        });
+      });
+    },
+    { rootMargin: "-35% 0px -55% 0px", threshold: 0.01 }
+  );
+
+  sections.forEach((section) => observer.observe(section));
+}
+
+function initCursor({ isTouch }) {
+  const dot = document.querySelector("[data-cursor-dot]");
+  const ring = document.querySelector("[data-cursor-ring]") || document.querySelector(".cursor-outline");
+  if (isTouch || !dot || !ring) return;
+
+  let mouseX = window.innerWidth / 2;
+  let mouseY = window.innerHeight / 2;
+  let ringX = mouseX;
+  let ringY = mouseY;
+
+  window.addEventListener(
+    "mousemove",
+    (event) => {
+      mouseX = event.clientX;
+      mouseY = event.clientY;
+      dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate3d(-50%, -50%, 0)`;
+    },
+    { passive: true }
+  );
+
+  const animate = () => {
+    ringX += (mouseX - ringX) * 0.16;
+    ringY += (mouseY - ringY) * 0.16;
+    ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate3d(-50%, -50%, 0)`;
+    requestAnimationFrame(animate);
+  };
+
+  animate();
+}
+
+function initMagnetic({ isTouch }) {
+  if (isTouch) return;
+
+  document.querySelectorAll("[data-magnetic]").forEach((element) => {
+    element.addEventListener("mouseenter", () => document.body.classList.add("is-hovering"));
+
+    element.addEventListener("mousemove", (event) => {
+      const rect = element.getBoundingClientRect();
+      const x = event.clientX - rect.left - rect.width / 2;
+      const y = event.clientY - rect.top - rect.height / 2;
+      element.style.transform = `translate3d(${x * 0.08}px, ${y * 0.12}px, 0)`;
+    });
+
+    element.addEventListener("mouseleave", () => {
+      document.body.classList.remove("is-hovering");
+      element.style.transform = "";
+    });
+  });
+}
+
+function initContactForm() {
+  const form = document.getElementById("contact-form");
+  const message = document.querySelector("[data-form-message]");
+  if (!form) return;
+
+  const emailConfig =
+    window.EMAILJS_CONFIG ||
+    (typeof EMAILJS_CONFIG !== "undefined" ? EMAILJS_CONFIG : null);
+  const hasEmailJs = Boolean(
+    window.emailjs &&
+      emailConfig?.PUBLIC_KEY &&
+      emailConfig?.SERVICE_ID &&
+      emailConfig?.TEMPLATE_ID
+  );
+
+  if (hasEmailJs) {
+    window.emailjs.init(emailConfig.PUBLIC_KEY);
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const button = form.querySelector(".submit-btn");
+    const originalText = button.innerHTML;
+    button.disabled = true;
+    button.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Sending';
+
+    const finish = (text, type) => {
+      if (message) {
+        message.textContent = text;
+        message.className = `form-message ${type}`;
+      }
+      button.disabled = false;
+      button.innerHTML = originalText;
+      if (type === "success") form.reset();
+    };
+
+    if (!hasEmailJs) {
+      finish("Email service is not configured yet. Please try again later.", "error");
+      return;
+    }
+
+    window.emailjs
+      .sendForm(emailConfig.SERVICE_ID, emailConfig.TEMPLATE_ID, form)
+      .then(() => finish("Message sent. I will get back to you soon.", "success"))
+      .catch((error) => {
+        console.error("EmailJS send failed:", error);
+        finish("Message could not be sent. Please check the form and try again.", "error");
+      });
+  });
+}
+
+function initCanvasSequence({ prefersReducedMotion }) {
+  const canvas = document.getElementById("hero-canvas");
+  if (!canvas) return;
+
+  const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
+  const loader = document.querySelector("[data-frame-loader]");
+  const progressText = document.querySelector("[data-frame-progress]");
+  const chapters = [...document.querySelectorAll("[data-chapter]")];
+  const kicker = document.querySelector("[data-hero-kicker]");
+  const frameCount = 85;
+  const firstPaintFrames = 12;
+  const images = new Array(frameCount);
+  const loaded = new Set();
+  const sequence = { frame: 0 };
+  let renderQueued = false;
+  let canvasWidth = 0;
+  let canvasHeight = 0;
+
+  const copy = [
+    "Building cinematic web systems with React, Django, Python, AI and Web3.",
+    "Turning problem statements into real interfaces, detection systems and dashboards.",
+    "Leading hackathon teams from idea to working product with calm technical execution.",
+  ];
+
+  const framePath = (index) => `images/${String(index).padStart(4, "0")}.png`;
+
+  const resizeCanvas = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvasWidth = window.innerWidth;
+    canvasHeight = window.innerHeight;
+    canvas.width = Math.round(canvasWidth * dpr);
+    canvas.height = Math.round(canvasHeight * dpr);
+    canvas.style.width = `${canvasWidth}px`;
+    canvas.style.height = `${canvasHeight}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    requestRender();
+  };
+
+  const nearestLoadedFrame = (target) => {
+    if (loaded.has(target)) return target;
+    for (let offset = 1; offset < frameCount; offset += 1) {
+      const previous = target - offset;
+      const next = target + offset;
+      if (previous >= 0 && loaded.has(previous)) return previous;
+      if (next < frameCount && loaded.has(next)) return next;
+    }
+    return 0;
+  };
+
+  const drawCinematicFit = (img) => {
+    if (!img?.complete || !img.naturalWidth) return;
+    const isNarrow = canvasWidth < 720;
+    const maxWidthRatio = isNarrow ? 1.18 : 0.56;
+    const maxHeightRatio = isNarrow ? 0.9 : 0.94;
+    const ratio = Math.min(
+      (canvasWidth * maxWidthRatio) / img.naturalWidth,
+      (canvasHeight * maxHeightRatio) / img.naturalHeight
+    );
+    const width = img.naturalWidth * ratio;
+    const height = img.naturalHeight * ratio;
+    const focalX = isNarrow ? canvasWidth * 0.5 : canvasWidth * 0.68;
+    const x = Math.max((canvasWidth - width) / 2, Math.min(focalX - width / 2, canvasWidth - width));
+    const y = (canvasHeight - height) / 2;
+
+    ctx.fillStyle = "#020307";
+    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, x, y, width, height);
+  };
+
+  const render = () => {
+    renderQueued = false;
+    const target = Math.max(0, Math.min(frameCount - 1, Math.round(sequence.frame)));
+    const index = nearestLoadedFrame(target);
+    drawCinematicFit(images[index]);
+    updateChapter(target);
+  };
+
+  const requestRender = () => {
+    if (renderQueued) return;
+    renderQueued = true;
+    requestAnimationFrame(render);
+  };
+
+  const updateChapter = (frame) => {
+    const chapterIndex = Math.min(chapters.length - 1, Math.floor((frame / frameCount) * chapters.length));
+    chapters.forEach((chapter, index) => chapter.classList.toggle("is-active", index === chapterIndex));
+    if (kicker && kicker.textContent !== copy[chapterIndex]) {
+      kicker.textContent = copy[chapterIndex];
+    }
+  };
+
+  const loadFrame = (index) => {
+    const img = new Image();
+    img.decoding = "async";
+    img.src = framePath(index);
+    images[index] = img;
+
+    const markLoaded = () => {
+      loaded.add(index);
+      const percent = Math.round((loaded.size / frameCount) * 100);
+      if (progressText) progressText.textContent = `${percent}%`;
+      if (index === 0) {
+        canvas.style.opacity = "1";
+        requestRender();
+      }
+      if (loaded.size >= firstPaintFrames) {
+        loader?.classList.add("is-hidden");
+      }
+    };
+
+    if (img.decode) {
+      img.decode().then(markLoaded).catch(markLoaded);
+    } else {
+      img.onload = markLoaded;
+      img.onerror = markLoaded;
+    }
+  };
+
+  const preloadFrames = () => {
+    loadFrame(0);
+
+    const priority = [];
+    for (let i = 1; i < Math.min(firstPaintFrames, frameCount); i += 1) priority.push(i);
+    for (let i = firstPaintFrames; i < frameCount; i += 1) priority.push(i);
+
+    let cursor = 0;
+    const batch = () => {
+      const deadline = performance.now() + 10;
+      while (cursor < priority.length && performance.now() < deadline) {
+        loadFrame(priority[cursor]);
+        cursor += 1;
+      }
+      if (cursor < priority.length) {
+        window.requestIdleCallback ? window.requestIdleCallback(batch, { timeout: 300 }) : setTimeout(batch, 24);
+      }
+    };
+
+    batch();
+  };
+
+  resizeCanvas();
+  preloadFrames();
+  updateChapter(0);
+  window.addEventListener("resize", debounce(resizeCanvas, 120), { passive: true });
+
+  const setupScroll = () => {
+    if (!window.gsap || !window.ScrollTrigger) return;
+    gsap.registerPlugin(ScrollTrigger);
+
+    if (prefersReducedMotion) {
+      sequence.frame = frameCount - 1;
+      requestRender();
+      return;
+    }
+
+    gsap.to(sequence, {
+      frame: frameCount - 1,
+      snap: "frame",
+      ease: "none",
+      scrollTrigger: {
+        trigger: ".cinema-hero",
+        start: "top top",
+        end: "+=520%",
+        scrub: 0.16,
+        pin: true,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+      },
+      onUpdate: requestRender,
+    });
+
+    gsap.fromTo(
+      ".hero-copy",
+      { yPercent: 0, opacity: 1 },
+      {
+        yPercent: -16,
+        opacity: 0.72,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".cinema-hero",
+          start: "top top",
+          end: "+=520%",
+          scrub: true,
+        },
+      }
+    );
+  };
+
+  if (window.gsap && window.ScrollTrigger) {
+    setupScroll();
+  } else {
+    window.addEventListener("load", setupScroll, { once: true });
+  }
+}
+
+function initScrollAnimations({ prefersReducedMotion }) {
+  if (!window.gsap || !window.ScrollTrigger || prefersReducedMotion) {
+    document.querySelectorAll(".reveal").forEach((element) => {
+      element.style.opacity = "1";
+      element.style.transform = "none";
+    });
+    return;
+  }
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  gsap.utils.toArray(".reveal").forEach((element) => {
+    gsap.to(element, {
+      opacity: 1,
+      y: 0,
+      duration: 0.9,
+      ease: "power3.out",
+      scrollTrigger: {
+        trigger: element,
+        start: "top 82%",
+        once: true,
+      },
+    });
+  });
+
+  gsap.utils.toArray(".project-card").forEach((card) => {
+    gsap.fromTo(
+      card.querySelector("img"),
+      { yPercent: -4 },
+      {
+        yPercent: 4,
+        ease: "none",
+        scrollTrigger: {
+          trigger: card,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: true,
+        },
+      }
+    );
+  });
+}
+
+function debounce(callback, wait) {
+  let timeout;
+  return (...args) => {
+    window.clearTimeout(timeout);
+    timeout = window.setTimeout(() => callback(...args), wait);
+  };
+}
