@@ -170,7 +170,6 @@ function initCanvasSequence({ prefersReducedMotion }) {
   const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
   const loader = document.querySelector("[data-frame-loader]");
   const progressText = document.querySelector("[data-frame-progress]");
-  const chapters = [...document.querySelectorAll("[data-chapter]")];
   const kicker = document.querySelector("[data-hero-kicker]");
   const frameCount = 85;
   const firstPaintFrames = 12;
@@ -182,9 +181,9 @@ function initCanvasSequence({ prefersReducedMotion }) {
   let canvasHeight = 0;
 
   const copy = [
-    "Building cinematic web systems with React, Django, Python, AI and Web3.",
-    "Turning problem statements into real interfaces, detection systems and dashboards.",
-    "Leading hackathon teams from idea to working product with calm technical execution.",
+    "Software Developer focused on React frontends, Python systems and polished web experiences.",
+    "Turning ideas into responsive interfaces, dashboards and practical software workflows.",
+    "Building clean frontend experiences with reliable Python-backed logic.",
   ];
 
   const framePath = (index) => `images/${String(index).padStart(4, "0")}.png`;
