@@ -189,6 +189,10 @@ body.is-hovering .cursor-ring {
   color: var(--text);
 }
 
+.mobile-resume {
+  display: none;
+}
+
 .nav-cta {
   border: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.06);
@@ -196,6 +200,7 @@ body.is-hovering .cursor-ring {
 
 .hamburger {
   display: none;
+  position: relative;
   width: 44px;
   height: 44px;
   border: 1px solid var(--line);
@@ -206,22 +211,35 @@ body.is-hovering .cursor-ring {
 
 .hamburger span,
 .hamburger .line {
+  position: absolute;
+  top: 50%;
+  left: 50%;
   display: block;
   width: 18px;
   height: 2px;
-  margin: 5px auto;
+  margin: 0;
   background: currentColor;
-  transition: transform 0.25s ease;
+  transform: translate(-50%, calc(-50% - 4px));
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.hamburger span:last-child,
+.hamburger .line:last-child {
+  transform: translate(-50%, calc(-50% + 4px));
+}
+
+.hamburger .line:nth-child(2) {
+  transform: translate(-50%, -50%);
 }
 
 .hamburger.active span:first-child,
 .hamburger.active .line:first-child {
-  transform: translateY(3.5px) rotate(45deg);
+  transform: translate(-50%, -50%) rotate(45deg);
 }
 
 .hamburger.active span:last-child,
 .hamburger.active .line:last-child {
-  transform: translateY(-3.5px) rotate(-45deg);
+  transform: translate(-50%, -50%) rotate(-45deg);
 }
 
 .hamburger.active .line:nth-child(2) {
@@ -1026,12 +1044,23 @@ footer:not(.site-footer) {
 }
 
 @media (max-width: 980px) {
+  .site-header {
+    top: max(10px, env(safe-area-inset-top));
+  }
+
   .nav-shell {
+    width: calc(100% - 24px);
+    min-height: 60px;
+    padding: 8px 8px 8px 16px;
     grid-template-columns: auto 1fr auto;
+    gap: 10px;
+    background: rgba(6, 8, 13, 0.84);
   }
 
   .hamburger {
     display: block;
+    justify-self: end;
+    flex-shrink: 0;
   }
 
   .nav-cta {
@@ -1040,50 +1069,65 @@ footer:not(.site-footer) {
 
   .nav-links {
     position: fixed;
-    inset: 78px 16px auto;
+    inset: calc(max(10px, env(safe-area-inset-top)) + 68px) 12px auto;
     display: grid;
     justify-content: stretch;
     border: 1px solid var(--line);
-    border-radius: 8px;
-    background: rgba(6, 8, 13, 0.96);
-    padding: 12px;
+    border-radius: 16px;
+    background: #070910;
+    backdrop-filter: blur(24px);
+    padding: 8px;
+    max-height: calc(100svh - 96px);
+    overflow-y: auto;
     transform: translateY(-20px);
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
     box-shadow: var(--shadow);
+    transition: opacity 0.24s ease, transform 0.24s ease, visibility 0.24s ease;
   }
 
   .nav-links.active {
     transform: translateY(0);
     opacity: 1;
+    visibility: visible;
     pointer-events: auto;
   }
 
   .nav-links a {
-    justify-content: center;
-    padding: 15px;
+    justify-content: flex-start;
+    padding: 13px 16px;
+    border-radius: 10px;
+    font-size: 0.94rem;
+    color: #d5d9e5;
+  }
+
+  .mobile-resume {
+    display: block;
+    border-top: 1px solid var(--line);
+    margin-top: 4px;
+    padding-top: 4px;
+  }
+
+  .mobile-resume i {
+    color: var(--cyan);
   }
 
   .hero-vignette {
     background:
-      linear-gradient(90deg, rgba(2, 3, 7, 0.82), rgba(2, 3, 7, 0.12)),
-      linear-gradient(0deg, rgba(2, 3, 7, 0.9), transparent 42%, rgba(2, 3, 7, 0.16));
+      linear-gradient(180deg, rgba(2, 3, 7, 0.18), rgba(2, 3, 7, 0.2) 32%, rgba(2, 3, 7, 0.95) 69%),
+      linear-gradient(90deg, rgba(2, 3, 7, 0.42), rgba(2, 3, 7, 0.1));
   }
 
   .hero-copy {
+    width: calc(100% - 32px);
+    min-height: 100svh;
     margin: 0 auto;
-    justify-content: flex-start;
-    padding-top: 142px;
+    justify-content: flex-end;
+    padding: 92px 0 clamp(40px, 8vh, 72px);
   }
 
-  .hero-chapters {
-    left: 16px;
-    right: 16px;
-    bottom: 72px;
-    width: auto;
-  }
-
-  .hero-chapters article:not(.is-active) {
+  .scroll-cue {
     display: none;
   }
 
@@ -1107,6 +1151,14 @@ footer:not(.site-footer) {
   .project-card.feature {
     min-height: 560px;
   }
+
+  .story-section,
+  .skills-section,
+  .projects-section,
+  .timeline-section,
+  .contact-section {
+    padding: clamp(64px, 14vw, 96px) 0;
+  }
 }
 
 @media (max-width: 640px) {
@@ -1126,19 +1178,70 @@ footer:not(.site-footer) {
   .nav-shell {
     width: calc(100% - 20px);
     min-height: 58px;
-    padding-left: 14px;
+    padding: 7px 7px 7px 14px;
+  }
+
+  .brand span {
+    font-size: 0.66rem;
+  }
+
+  .brand strong {
+    font-size: 0.98rem;
+  }
+
+  .hamburger {
+    width: 43px;
+    height: 43px;
+  }
+
+  .cinema-hero,
+  #hero-canvas {
+    min-height: 100svh;
+    height: 100svh;
   }
 
   .hero-copy h1 {
-    font-size: clamp(3.3rem, 18vw, 5rem);
+    max-width: 100%;
+    font-size: clamp(3rem, 18vw, 4.25rem);
+    line-height: 0.96;
+  }
+
+  .hero-copy {
+    padding-bottom: clamp(30px, 6vh, 48px);
+  }
+
+  .eyebrow {
+    margin-bottom: 10px;
+    font-size: 0.67rem;
+    line-height: 1.45;
+  }
+
+  .section-heading h2 {
+    font-size: clamp(2rem, 10vw, 2.8rem);
+    line-height: 1;
   }
 
   .hero-kicker {
-    font-size: 1rem;
+    margin-top: 12px;
+    color: #d3d7e1;
+    font-size: 0.95rem;
+    line-height: 1.45;
   }
 
-  .hero-actions,
-  .button,
+  .hero-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .hero-actions .button {
+    min-height: 48px;
+    padding: 0 12px;
+    font-size: 0.9rem;
+  }
+
   .submit-btn {
     width: 100%;
   }
@@ -1149,20 +1252,66 @@ footer:not(.site-footer) {
 
   .project-card,
   .project-card.feature {
-    min-height: 500px;
+    min-height: 455px;
   }
 
-  .scroll-cue {
-    left: 50%;
-    right: auto;
-    bottom: 18px;
-    padding: 9px 12px 9px 10px;
-    transform: translateX(-50%);
+  .section-shell {
+    width: calc(100% - 28px);
   }
 
-  .scroll-cue p {
-    font-size: 0.65rem;
-    white-space: nowrap;
+  .about-panel,
+  .contact-form {
+    padding: 20px 16px;
+  }
+
+  .skill-card {
+    min-height: auto;
+    padding: 20px 18px;
+  }
+
+  .project-card > div {
+    padding: 22px 18px;
+  }
+
+  .project-card h3 {
+    font-size: 1.65rem;
+  }
+
+  .timeline-item {
+    margin-left: 38px;
+    padding: 18px 16px;
+  }
+
+  .timeline::before {
+    left: 10px;
+  }
+
+  .timeline-item span {
+    left: -36px;
+    width: 17px;
+    height: 17px;
+  }
+
+  .contact-form input,
+  .contact-form textarea {
+    font-size: 16px;
+  }
+
+  .project-hero {
+    min-height: 55svh;
+    padding: 94px 14px 46px;
+  }
+
+  .project-hero h1 {
+    font-size: clamp(2.5rem, 14vw, 3.25rem);
+  }
+
+  .project-detail {
+    padding: 40px 0 64px;
+  }
+
+  .container {
+    width: calc(100% - 28px);
   }
 }
 

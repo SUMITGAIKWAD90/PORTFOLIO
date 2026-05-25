@@ -37,11 +37,30 @@ function initNavigation() {
 
   links.forEach((link) => {
     link.addEventListener("click", () => {
-      hamburger?.classList.remove("active");
-      navLinks?.classList.remove("active");
-      document.body.classList.remove("nav-open");
-      hamburger?.setAttribute("aria-expanded", "false");
+      closeMenu();
     });
+  });
+
+  function closeMenu() {
+    hamburger?.classList.remove("active");
+    navLinks?.classList.remove("active");
+    document.body.classList.remove("nav-open");
+    hamburger?.setAttribute("aria-expanded", "false");
+  }
+
+  document.addEventListener("click", (event) => {
+    if (!navLinks?.classList.contains("active")) return;
+    if (!navLinks.contains(event.target) && !hamburger?.contains(event.target)) {
+      closeMenu();
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeMenu();
+  });
+
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 980) closeMenu();
   });
 
   if (!("IntersectionObserver" in window)) return;
@@ -167,10 +186,9 @@ function initCanvasSequence({ prefersReducedMotion }) {
   const canvas = document.getElementById("hero-canvas");
   if (!canvas) return;
 
-  const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
+  const ctx = canvas.getContext("2d", { alpha: false });
   const loader = document.querySelector("[data-frame-loader]");
   const progressText = document.querySelector("[data-frame-progress]");
-  const chapters = [...document.querySelectorAll("[data-chapter]")];
   const kicker = document.querySelector("[data-hero-kicker]");
   const frameCount = 85;
   const firstPaintFrames = 12;
@@ -182,9 +200,9 @@ function initCanvasSequence({ prefersReducedMotion }) {
   let canvasHeight = 0;
 
   const copy = [
-    "Building cinematic web systems with React, Django, Python, AI and Web3.",
-    "Turning problem statements into real interfaces, detection systems and dashboards.",
-    "Leading hackathon teams from idea to working product with calm technical execution.",
+    "Software Developer focused on React frontends, Python systems and polished web experiences.",
+    "Turning ideas into responsive interfaces, dashboards and practical software workflows.",
+    "Building clean frontend experiences with reliable Python-backed logic.",
   ];
 
   const framePath = (index) => `images/${String(index).padStart(4, "0")}.png`;
@@ -239,7 +257,7 @@ function initCanvasSequence({ prefersReducedMotion }) {
     const target = Math.max(0, Math.min(frameCount - 1, Math.round(sequence.frame)));
     const index = nearestLoadedFrame(target);
     drawCinematicFit(images[index]);
-    updateChapter(target);
+    updateHeroCopy(target);
   };
 
   const requestRender = () => {
@@ -248,21 +266,22 @@ function initCanvasSequence({ prefersReducedMotion }) {
     requestAnimationFrame(render);
   };
 
-  const updateChapter = (frame) => {
-    const chapterIndex = Math.min(chapters.length - 1, Math.floor((frame / frameCount) * chapters.length));
-    chapters.forEach((chapter, index) => chapter.classList.toggle("is-active", index === chapterIndex));
-    if (kicker && kicker.textContent !== copy[chapterIndex]) {
-      kicker.textContent = copy[chapterIndex];
+  const updateHeroCopy = (frame) => {
+    const copyIndex = Math.min(copy.length - 1, Math.floor((frame / frameCount) * copy.length));
+    if (kicker && kicker.textContent !== copy[copyIndex]) {
+      kicker.textContent = copy[copyIndex];
     }
   };
 
   const loadFrame = (index) => {
     const img = new Image();
     img.decoding = "async";
-    img.src = framePath(index);
     images[index] = img;
 
+    let hasRendered = false;
     const markLoaded = () => {
+      if (hasRendered || !img.naturalWidth) return;
+      hasRendered = true;
       loaded.add(index);
       const percent = Math.round((loaded.size / frameCount) * 100);
       if (progressText) progressText.textContent = `${percent}%`;
@@ -275,12 +294,14 @@ function initCanvasSequence({ prefersReducedMotion }) {
       }
     };
 
-    if (img.decode) {
-      img.decode().then(markLoaded).catch(markLoaded);
-    } else {
-      img.onload = markLoaded;
-      img.onerror = markLoaded;
-    }
+    img.onload = () => {
+      if (img.decode) {
+        img.decode().then(markLoaded).catch(markLoaded);
+      } else {
+        markLoaded();
+      }
+    };
+    img.src = framePath(index);
   };
 
   const preloadFrames = () => {
@@ -307,7 +328,7 @@ function initCanvasSequence({ prefersReducedMotion }) {
 
   resizeCanvas();
   preloadFrames();
-  updateChapter(0);
+  updateHeroCopy(0);
   window.addEventListener("resize", debounce(resizeCanvas, 120), { passive: true });
 
   const setupScroll = () => {
