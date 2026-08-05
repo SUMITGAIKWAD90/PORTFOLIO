@@ -321,7 +321,7 @@ body.is-hovering .cursor-ring {
 .eyebrow {
   margin: 0 0 16px;
   color: var(--green);
-  font-size: 0.78rem;
+  font-size: 1rem;
   font-weight: 900;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -656,7 +656,7 @@ body.is-hovering .cursor-ring {
 }
 
 .project-card:hover {
-  border-color: rgba(117, 255, 184, 0.55);
+  border-color: #000;
 }
 
 .project-card img {
@@ -722,8 +722,9 @@ body.is-hovering .cursor-ring {
   position: relative;
   display: grid;
   gap: 14px;
-  max-width: 860px;
-  margin: 0 auto;
+  max-width: 1300px;
+  padding-top: 20px;
+  /* margin: 0 auto; */
 }
 
 .timeline::before {

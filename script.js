@@ -201,8 +201,8 @@ function initCanvasSequence({ prefersReducedMotion }) {
 
   const copy = [
     "Software Developer focused on React frontends, Python systems and polished web experiences.",
-    "Turning ideas into responsive interfaces, dashboards and practical software workflows.",
-    "Building clean frontend experiences with reliable Python-backed logic.",
+    // "Turning ideas into responsive interfaces, dashboards and practical software workflows.",
+    // "Building clean frontend experiences with reliable Python-backed logic.",
   ];
 
   const framePath = (index) => `images/${String(index).padStart(4, "0")}.png`;
